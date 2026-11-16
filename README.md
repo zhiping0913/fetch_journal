@@ -61,3 +61,18 @@ suppl 与 part 的处理方式相同，默认空且不写入 URL。例如：
 ```
 
 将访问 `/vol/3/suppl/S1`，JSON 增加 `"suppl": "S1"`，默认文件名为 `computer-physics-communications_vol_3_suppl_S1.json`。批处理可用 `--suppl S1` 为每次请求添加同一个 suppl。
+
+## Cambridge Core issue 列表
+
+`cambridge.py` 支持单个 URL 和每行一个 URL 的 UTF-8 文本文件：
+
+```bash
+/home/zhiping/miniconda3/envs/dev/bin/python cambridge.py \
+  --url-file /home/zhiping/jpp-issues.txt --output ./cambridge-output
+```
+
+也可以用 `--url /home/zhiping/jpp-issues.txt` 指定文件。批量模式中 `--output` 指输出目录（默认当前目录），每个 issue 独立保存为 `<volume>-<issue>.json`（如 `91-2.json`）；连续出版、没有 issue 的 volume 保存为 `<volume>.json`；忽略空行和 `#` 注释行，不覆盖已有 JSON。单个 URL 失败时继续处理其他 URL，最后统计成功和失败；有失败时进程返回非零状态。单 URL 的 `--output` 仍表示 JSON 文件路径。
+
+Cambridge issue/volume 页面会从第 1 页开始自动跟随 `Next page`，按 DOI（无 DOI 时按文章链接）跨页去重并合并为一个 JSON；若分页抓取失败，则该期不会写入不完整 JSON。
+
+每次请求前，脚本读取输出目录中的 JSON `url` 字段，已抓取的同一期刊 issue/volume（忽略分页参数、URL fragment）直接跳过，不启动浏览器访问该页面。输出目录中无法解析的 JSON 会发出警告。特殊期从页面卷期信息栏读取实际 volume/issue，如 `56-3.json`。
