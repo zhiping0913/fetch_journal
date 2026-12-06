@@ -63,18 +63,36 @@ def wait_for_cdp(port: int, timeout: float = 30.0) -> bool:
     return False
 
 
-def get_page_ws_url(port: int, page_url_hint: str) -> str:
-    url = f"http://127.0.0.1:{port}/json/list"
-    with urllib.request.urlopen(url, timeout=10) as resp:
-        pages = json.loads(resp.read())
-    for page in pages:
-        if page_url_hint in page["url"]:
+def get_page_ws_url(port: int, page_url_hint: str, timeout: float = 15.0) -> str:
+    """Wait for a debuggable page; a reachable CDP endpoint may have no tabs yet."""
+    base = f"http://127.0.0.1:{port}"
+    deadline = time.monotonic() + timeout
+    last_error = "no page targets"
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(base + "/json/list", timeout=2) as resp:
+                pages = json.load(resp)
+            candidates = [p for p in pages if p.get("type") == "page" and p.get("webSocketDebuggerUrl")]
+            for page in candidates:
+                if page_url_hint and page_url_hint in page.get("url", ""):
+                    return page["webSocketDebuggerUrl"]
+            if candidates:
+                return candidates[0]["webSocketDebuggerUrl"]
+            last_error = f"targets={[(p.get('type'), p.get('url')) for p in pages]}"
+        except (OSError, ValueError, TypeError) as exc:
+            last_error = str(exc)
+        time.sleep(0.25)
+    # Chrome can remain alive without a page; ask it to create a disposable tab.
+    try:
+        request = urllib.request.Request(base + "/json/new?about:blank", method="PUT")
+        with urllib.request.urlopen(request, timeout=5) as resp:
+            page = json.load(resp)
+        if page.get("type") == "page" and page.get("webSocketDebuggerUrl"):
             return page["webSocketDebuggerUrl"]
-    # Fallback: first non-background page
-    for page in pages:
-        if page["type"] == "page":
-            return page["webSocketDebuggerUrl"]
-    raise RuntimeError("No suitable CDP page found")
+        last_error += f"; new target response={page!r}"
+    except (OSError, ValueError, TypeError) as exc:
+        last_error += f"; creating a page failed: {exc}"
+    raise RuntimeError(f"No suitable CDP page found on port {port}: {last_error}")
 
 
 async def fetch_html_via_cdp(ws_url: str, target_url: str, load_timeout: float = 60.0, page_settle_time: float = 60.0) -> str:
