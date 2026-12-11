@@ -1,4 +1,4 @@
-#!/home/zhiping/research-env/bin/python
+#!/usr/bin/env python3
 """Batch fetch IOPScience issue metadata by calling iop.py."""
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ import time
 from pathlib import Path
 
 
-PYTHON = Path("/home/zhiping/research-env/bin/python")
-IOP_SCRIPT = Path("/home/zhiping/Projects/fetch_journal/iop.py")
+PYTHON = sys.executable
+IOP_SCRIPT = Path(__file__).resolve().parent / "iop.py"
 ISSUE_URL = "https://iopscience.iop.org/issue/{issn}/{volume}/{issue}"
 
 

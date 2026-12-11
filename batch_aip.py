@@ -1,4 +1,4 @@
-#!/home/zhiping/research-env/bin/python
+#!/usr/bin/env python3
 """Batch fetch AIP issue metadata by calling aip.py."""
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ import time
 from pathlib import Path
 
 
-PYTHON = Path("/home/zhiping/research-env/bin/python")
-AIP_SCRIPT = Path("/home/zhiping/Projects/fetch_journal/aip.py")
+PYTHON = sys.executable
+AIP_SCRIPT = Path(__file__).resolve().parent / "aip.py"
 
 
 def positive_int(value: str) -> int:

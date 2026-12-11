@@ -12,6 +12,7 @@ Usage:
     python3 scrape_dpp2025_v3.py --url https://meetings-archive.aps.org/dpp/2025 --limit 5
 """
 import json, re, time, os, argparse
+from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup, NavigableString
@@ -74,7 +75,7 @@ def main():
     series = path_parts[0] if len(path_parts) > 0 else "aps"
     year_str = path_parts[1] if len(path_parts) > 1 else "unknown"
 
-    output = f"/home/zhiping/aps_{series}{year_str}.json"
+    output = str(Path.home() / f"aps_{series}{year_str}.json")
 
     print(f"URL:    {args.url}")
     print(f"Domain: {domain}")

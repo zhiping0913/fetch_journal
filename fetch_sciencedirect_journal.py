@@ -255,7 +255,7 @@ async def fetch(args: argparse.Namespace) -> dict[str, Any]:
         from playwright.async_api import async_playwright
     except ImportError as exc:
         raise SystemExit(
-            "缺少 Playwright。请使用 Download_paper/.venv/bin/python 运行，"
+            "缺少 Playwright。请在当前 Python 环境中安装依赖，"
             "或执行: pip install playwright"
         ) from exc
 

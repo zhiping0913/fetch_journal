@@ -197,7 +197,7 @@ async def fetch_issue(
         from playwright.async_api import async_playwright
     except ModuleNotFoundError as exc:
         raise RuntimeError(
-            "Missing Playwright; run with /home/zhiping/miniconda3/envs/dev/bin/python"
+            "Missing Playwright; install with python -m pip install -r requirements.txt"
         ) from exc
 
     all_articles: list[dict[str, Any]] = []

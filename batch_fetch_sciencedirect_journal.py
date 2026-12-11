@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
-PYTHON = Path("/home/zhiping/research-env/bin/python")
+PYTHON = sys.executable
 FETCH_SCRIPT = HERE / "fetch_sciencedirect_journal.py"
 
 

@@ -1,4 +1,4 @@
-#!/home/zhiping/research-env/bin/python
+#!/usr/bin/env python3
 """Fetch an AIP issue table of contents and emit JSON metadata."""
 
 from __future__ import annotations

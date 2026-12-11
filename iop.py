@@ -1,4 +1,4 @@
-#!/home/zhiping/research-env/bin/python
+#!/usr/bin/env python3
 """Fetch an IOPScience issue through an existing Chrome CDP session."""
 
 from __future__ import annotations
@@ -273,7 +273,7 @@ async def fetch_issue(
         from playwright.async_api import TimeoutError as PlaywrightTimeoutError
         from playwright.async_api import async_playwright
     except ModuleNotFoundError as exc:
-        raise RuntimeError("Missing dependency: playwright in /home/zhiping/research-env") from exc
+        raise RuntimeError("Missing dependency: playwright; install with python -m pip install -r requirements.txt") from exc
 
     async with async_playwright() as playwright:
         await ensure_chrome_cdp(cdp_url, chrome, user_data_dir)
